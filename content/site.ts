@@ -24,7 +24,7 @@ export const site = {
   tagline: "Water sump & tank cleaning in Bengaluru",
   taglineKn: "ನೀರಿನ ಸಂಪ್ ಮತ್ತು ಟ್ಯಾಂಕ್ ಶುಚಿಗೊಳಿಸುವಿಕೆ",
   description:
-    "Professional water sump and overhead tank cleaning, pipe acid wash, waterproof grouting, waterproof paint and toilet cleaning in Varthur and nearby areas of Bengaluru.",
+    "Professional water sump and overhead tank cleaning, pipe acid wash, waterproof grouting, waterproof paint and toilet cleaning in Varthur and nearby areas of Bengaluru (Bangalore).",
   // Absolute site address for the sitemap, canonical tags and share previews.
   url: siteUrl(),
 
@@ -45,11 +45,24 @@ export const site = {
     opens: "08:00",
     closes: "19:00",
     mapQuery: "Muthsandra, Varthur, Bengaluru 560087",
+    // Exact map pin for Google (copy it from the Google Business Profile once it exists:
+    // right-click the pin in Google Maps → the first line is "latitude, longitude").
+    geo: null as { latitude: number; longitude: number } | null,
   },
 
   // "Write a review" link from the client's Google Business Profile
   // (Profile → Ask for reviews → copy link). Leave null until the profile exists.
   googleReviewUrl: null as string | null,
+
+  // The business's official pages. Leave null until each one exists. Each page that is set
+  // is linked in the footer and listed in the structured data (`sameAs`), which helps
+  // Google tie them to this business.
+  profiles: [
+    { label: "Google Maps", url: null },
+    { label: "Facebook", url: null },
+    { label: "Instagram", url: null },
+    { label: "YouTube", url: null },
+  ] as { label: string; url: string | null }[],
 
   // Names of the areas we serve (details in content/areas.ts).
   serviceAreas: areas.map((a) => a.name),

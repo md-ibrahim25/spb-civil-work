@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.shortName}`,
   },
   description:
-    `Sump and tank cleaning in Varthur, Whitefield & east Bengaluru: sludge removal, disinfection, pressure wash and drying. Fixed prices from ${prices.from}.`,
+    `Sump and tank cleaning in Varthur, Whitefield & east Bengaluru (Bangalore): sludge removal, disinfection, pressure wash and drying. Fixed prices from ${prices.from}.`,
   applicationName: site.name,
   openGraph: {
     type: "website",

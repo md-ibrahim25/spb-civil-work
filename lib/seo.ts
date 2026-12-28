@@ -3,7 +3,7 @@ import { areas } from "@/content/areas";
 import { images } from "@/content/images";
 import { formatRupees, prices, sumpPrices, tankPrices } from "@/content/pricing";
 import { services } from "@/content/services";
-import { site } from "@/content/site";
+import { directionsUrl, site } from "@/content/site";
 
 // Metadata for a page: title, description, canonical URL and social share tags.
 // The share image comes from the nearest opengraph-image file.
@@ -45,9 +45,12 @@ const businessId = () => absoluteUrl("/#business");
 
 // The business itself. Rendered on every page from the root layout.
 export function localBusinessSchema() {
+  const { geo } = site.contact;
+  const profiles = site.profiles.flatMap((p) => (p.url ? [p.url] : []));
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    // The closest schema.org type for a cleaning and waterproofing business; a kind of LocalBusiness.
+    "@type": "HomeAndConstructionBusiness",
     "@id": businessId(),
     name: site.name,
     alternateName: site.nameKn,
@@ -64,6 +67,9 @@ export function localBusinessSchema() {
       postalCode: "560087",
       addressCountry: "IN",
     },
+    hasMap: directionsUrl,
+    ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.latitude, longitude: geo.longitude } } : {}),
+    ...(profiles.length ? { sameAs: profiles } : {}),
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],

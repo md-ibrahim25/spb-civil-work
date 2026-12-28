@@ -19,7 +19,7 @@ import { whatsappUrl } from "@/lib/whatsapp";
 export const metadata = pageMetadata({
   title: "Sump & Tank Cleaning in Varthur, Bengaluru | SPB Cleaning",
   description:
-    `Sump and tank cleaning in Varthur, Whitefield & east Bengaluru: sludge removal, disinfection, pressure wash and drying. Fixed prices from ${prices.from}.`,
+    `Sump and tank cleaning in Varthur, Whitefield & east Bengaluru (Bangalore): sludge removal, disinfection, pressure wash and drying. Fixed prices from ${prices.from}.`,
   path: "/",
   exactTitle: true,
 });
@@ -72,7 +72,7 @@ export default function Home() {
             </p>
             <p className="mt-5 max-w-xl text-lg text-slate-300">
               Professional water sump and overhead tank cleaning for homes, apartments and businesses in Varthur,
-              Whitefield and east Bengaluru. We remove the sludge, disinfect, pressure wash and dry, so your family
+              Whitefield and east Bengaluru (Bangalore). We remove the sludge, disinfect, pressure wash and dry, so your family
               gets clean, safe water. Fixed prices, from {prices.from}.
             </p>
 

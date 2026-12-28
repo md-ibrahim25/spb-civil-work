@@ -16,6 +16,7 @@ async function currentYear() {
 
 export async function Footer() {
   const year = await currentYear();
+  const profiles = site.profiles.flatMap((p) => (p.url ? [{ label: p.label, url: p.url }] : []));
   return (
     // Extra bottom padding on mobile leaves room for the floating call/WhatsApp bar.
     <footer className="bg-night pb-24 text-slate-300 lg:pb-0">
@@ -86,6 +87,17 @@ export async function Footer() {
               {site.contact.hours}
             </li>
           </ul>
+          {profiles.length > 0 && (
+            <ul aria-label="Find us online" className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+              {profiles.map((p) => (
+                <li key={p.url}>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-water hover:text-white">
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
       <div className="border-t border-white/10">
