@@ -4,12 +4,10 @@ import { cacheLife, cacheTag } from "next/cache";
 
 // Customer reviews, stored in Upstash Redis (provisioned through the Vercel Marketplace).
 //   review:<id>        hash with the review fields
-//   reviews:pending    sorted set of ids waiting for approval (score = submitted time)
-//   reviews:approved   sorted set of ids shown on the site
-//   reviews:hidden     sorted set of ids the client chose not to show
-// New reviews are always "pending"; only the client can approve them (/admin/reviews).
-
-export type ReviewStatus = "pending" | "approved" | "hidden";
+//   reviews:approved   sorted set of ids shown on the site (score = submitted time)
+// Reviews appear on the site as soon as they're sent. The client can delete spam or abuse at
+// /admin/reviews. (The key keeps its old name from when reviews needed approval; an older
+// version also used reviews:pending and reviews:hidden, which deleting still cleans up.)
 
 export type Review = {
   id: string;
@@ -21,12 +19,11 @@ export type Review = {
   // Private: shown only on the admin page, never on the public site.
   phone: string;
   createdAt: number;
-  status: ReviewStatus;
 };
 
-export type PublicReview = Omit<Review, "phone" | "status">;
+export type PublicReview = Omit<Review, "phone">;
 
-// Public pages read approved reviews through this tag; approving or hiding refreshes it.
+// Public pages read reviews through this tag; adding or deleting a review refreshes it.
 export const REVIEWS_TAG = "reviews";
 
 export function reviewsEnabled() {
@@ -39,7 +36,8 @@ function redis() {
   return client;
 }
 
-const statusKey = (s: ReviewStatus) => `reviews:${s}`;
+const PUBLISHED = "reviews:approved";
+const OLD_LISTS = ["reviews:pending", "reviews:hidden"];
 const reviewKey = (id: string) => `review:${id}`;
 
 function parse(raw: Record<string, unknown> | null): Review | null {
@@ -53,7 +51,6 @@ function parse(raw: Record<string, unknown> | null): Review | null {
     comment: String(raw.comment ?? ""),
     phone: String(raw.phone ?? ""),
     createdAt: Number(raw.createdAt),
-    status: String(raw.status) as ReviewStatus,
   };
 }
 
@@ -65,25 +62,24 @@ async function load(ids: string[]): Promise<Review[]> {
   return rows.map(parse).filter((r): r is Review => r !== null);
 }
 
-export async function addReview(input: Omit<Review, "id" | "createdAt" | "status">) {
-  const review: Review = { ...input, id: crypto.randomUUID(), createdAt: Date.now(), status: "pending" };
+export async function addReview(input: Omit<Review, "id" | "createdAt">) {
+  const review: Review = { ...input, id: crypto.randomUUID(), createdAt: Date.now() };
   await redis()
     .multi()
     .hset(reviewKey(review.id), review)
-    .zadd(statusKey("pending"), { score: review.createdAt, member: review.id })
+    .zadd(PUBLISHED, { score: review.createdAt, member: review.id })
     .exec();
   return review.id;
 }
 
-// Approved reviews for the public site, newest first. Cached until the tag is updated.
-export async function getApprovedReviews(): Promise<PublicReview[]> {
+// Reviews for the public site, newest first. Cached until the tag is updated.
+export async function getPublishedReviews(): Promise<PublicReview[]> {
   "use cache";
   cacheTag(REVIEWS_TAG);
   cacheLife("hours");
   if (!reviewsEnabled()) return [];
-  const ids = await redis().zrange<string[]>(statusKey("approved"), 0, -1, { rev: true });
-  const reviews = await load(ids);
-  // Only public fields leave this function (no phone numbers or status).
+  const reviews = await loadPublished();
+  // Only public fields leave this function (no phone numbers).
   return reviews.map((r) => ({
     id: r.id,
     name: r.name,
@@ -101,26 +97,20 @@ export function summarize(reviews: PublicReview[]) {
   return { count, average: Math.round(average * 10) / 10 };
 }
 
-// Admin only (uncached).
-export async function getReviewsByStatus(status: ReviewStatus): Promise<Review[]> {
-  if (!reviewsEnabled()) return [];
-  const ids = await redis().zrange<string[]>(statusKey(status), 0, -1, { rev: true });
+async function loadPublished() {
+  const ids = await redis().zrange<string[]>(PUBLISHED, 0, -1, { rev: true });
   return load(ids);
 }
 
-export async function setReviewStatus(id: string, status: ReviewStatus) {
-  const review = parse(await redis().hgetall(reviewKey(id)));
-  if (!review) return;
-  const tx = redis().multi();
-  (["pending", "approved", "hidden"] as const).forEach((s) => tx.zrem(statusKey(s), id));
-  tx.zadd(statusKey(status), { score: review.createdAt, member: id });
-  tx.hset(reviewKey(id), { status });
-  await tx.exec();
+// Admin only (uncached, includes phone numbers).
+export async function getAllReviews(): Promise<Review[]> {
+  if (!reviewsEnabled()) return [];
+  return loadPublished();
 }
 
 export async function deleteReview(id: string) {
   const tx = redis().multi();
-  (["pending", "approved", "hidden"] as const).forEach((s) => tx.zrem(statusKey(s), id));
+  [PUBLISHED, ...OLD_LISTS].forEach((key) => tx.zrem(key, id));
   tx.del(reviewKey(id));
   await tx.exec();
 }

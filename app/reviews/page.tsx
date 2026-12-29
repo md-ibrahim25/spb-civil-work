@@ -4,7 +4,7 @@ import { ReviewForm } from "@/components/ReviewForm";
 import { GoogleReviewButton, RatingSummary, ReviewCard } from "@/components/Reviews";
 import { Container, PageHero, SectionHeading } from "@/components/Section";
 import { getContent } from "@/lib/content";
-import { getApprovedReviews } from "@/lib/reviews";
+import { getPublishedReviews } from "@/lib/reviews";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function ReviewsPage() {
-  const [reviews, { pages }] = await Promise.all([getApprovedReviews(), getContent()]);
+  const [reviews, { pages }] = await Promise.all([getPublishedReviews(), getContent()]);
 
   return (
     <>

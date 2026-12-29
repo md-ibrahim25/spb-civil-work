@@ -52,7 +52,7 @@ Sanity Studio built into the site (Sanity free plan, connected through the Verce
   `npx tsx --env-file=.env.local scripts/seed-sanity.ts` (after `vercel env pull .env.local`).
 - **CORS:** the editor only works from addresses allowed in sanity.io/manage → project → API →
   CORS origins (`https://www.spbcivilworks.com` and `http://localhost:3000`, "Allow credentials" on).
-- Customer reviews are approved separately at `/admin/reviews` (password login, see below).
+- Customer reviews are managed separately at `/admin/reviews` (password login, see below).
 - **Staff login:** `/login` (linked as "Staff login" in the footer, hidden from Google) has a button
   for each admin area, since the two have separate logins.
 
@@ -113,9 +113,9 @@ These are defaults, marked "placeholder" in the content files:
 ## Customer reviews
 
 Customers leave a star rating and review at `/reviews` (linked from the menu, home page and
-service pages). **Nothing appears on the site until the client approves it.**
+service pages). **Reviews appear on the site as soon as they're sent**; there's no approval step.
 
-- **Approve, hide or delete reviews:** open `https://www.spbcivilworks.com/admin/reviews`. The browser
+- **Delete spam or abusive reviews:** Staff login → Manage reviews, or open `https://www.spbcivilworks.com/admin/reviews`. The browser
   asks for a login: username = `ADMIN_USERNAME`, password = `ADMIN_PASSWORD` (Vercel environment
   variables). If `ADMIN_USERNAME` isn't set, any username works. Use a long password: there's no
   lockout after wrong attempts.

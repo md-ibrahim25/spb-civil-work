@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { services } from "@/content/services";
 import { getContent } from "@/lib/content";
-import { getApprovedReviews, summarize, type PublicReview } from "@/lib/reviews";
+import { getPublishedReviews, summarize, type PublicReview } from "@/lib/reviews";
 import { ArrowIcon, StarIcon } from "./Icons";
 import { Container, SectionHeading } from "./Section";
 
@@ -75,7 +75,7 @@ export async function GoogleReviewButton() {
 }
 
 // "What our customers say" block for the home and service pages.
-// Shows the latest approved reviews (optionally only for one service); invites a review when there are none.
+// Shows the latest reviews (optionally only for one service); invites a review when there are none.
 export async function ReviewsSection({
   service,
   limit = 3,
@@ -87,7 +87,7 @@ export async function ReviewsSection({
   hideWhenEmpty?: boolean;
   className?: string;
 }) {
-  const all = await getApprovedReviews();
+  const all = await getPublishedReviews();
   const matching = service ? all.filter((r) => r.service === service) : all;
   const reviews = matching.slice(0, limit);
   if (hideWhenEmpty && reviews.length === 0) return null;

@@ -23,8 +23,8 @@ const areas = [
   },
   {
     href: "/admin/reviews",
-    title: "Approve reviews",
-    text: "Approve, hide or delete customer reviews before they appear on the website.",
+    title: "Manage reviews",
+    text: "See customer reviews and delete any that are spam or abusive.",
     login: "Use the admin username and password.",
     icon: (
       <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z" />

@@ -1,8 +1,9 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { services } from "@/content/services";
-import { addReview, allowSubmission, reviewsEnabled } from "@/lib/reviews";
+import { addReview, allowSubmission, REVIEWS_TAG, reviewsEnabled } from "@/lib/reviews";
 
 export type ReviewFormState = {
   status: "idle" | "success" | "error";
@@ -52,6 +53,8 @@ export async function submitReview(_prev: ReviewFormState, formData: FormData): 
       return { status: "error", message: "You've already sent a few reviews today. Thank you! Please try again tomorrow.", values };
     }
     await addReview({ rating, name, area, service, comment, phone });
+    // Show it on the website straight away.
+    updateTag(REVIEWS_TAG);
   } catch (error) {
     console.error("Saving review failed", error);
     return {
@@ -62,6 +65,6 @@ export async function submitReview(_prev: ReviewFormState, formData: FormData): 
   }
   return {
     status: "success",
-    message: "Thank you! Your review has been received and will appear on the website once it's approved.",
+    message: "Thank you! Your review is now on the website.",
   };
 }

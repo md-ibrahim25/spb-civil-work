@@ -130,7 +130,7 @@ export function ReviewForm() {
       <p aria-live="polite" className={`text-sm ${state.status === "error" && state.message ? "font-semibold text-alert" : "text-muted"}`}>
         {state.status === "error" && state.message
           ? state.message
-          : "Reviews appear on the website after a quick check. Your mobile number is never shown."}
+          : "Your review appears on the website straight away. Your mobile number is never shown."}
       </p>
     </form>
   );
