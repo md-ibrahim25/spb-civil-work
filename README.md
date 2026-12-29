@@ -53,6 +53,8 @@ Sanity Studio built into the site (Sanity free plan, connected through the Verce
 - **CORS:** the editor only works from addresses allowed in sanity.io/manage → project → API →
   CORS origins (`https://www.spbcivilworks.com` and `http://localhost:3000`, "Allow credentials" on).
 - Customer reviews are approved separately at `/admin/reviews` (password login, see below).
+- **Staff login:** `/login` (linked as "Staff login" in the footer, hidden from Google) has a button
+  for each admin area, since the two have separate logins.
 
 ## Editing content in code
 

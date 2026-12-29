@@ -120,6 +120,10 @@ export async function Footer() {
           © {year} {site.name}. All rights reserved. ·{" "}
           <Link href="/credits" className="hover:text-white">
             Photo credits
+          </Link>{" "}
+          ·{" "}
+          <Link href="/login" prefetch={false} rel="nofollow" className="hover:text-white">
+            Staff login
           </Link>
         </p>
       </div>
