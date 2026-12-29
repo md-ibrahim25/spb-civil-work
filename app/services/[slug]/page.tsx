@@ -7,23 +7,22 @@ import { JsonLd } from "@/components/JsonLd";
 import { PriceTable } from "@/components/PriceTable";
 import { ReviewsSection } from "@/components/Reviews";
 import { Container, PageHero, SectionHeading } from "@/components/Section";
-import { areas } from "@/content/areas";
-import { sumpPrices, tankPrices } from "@/content/pricing";
-import { serviceDetails } from "@/content/service-details";
-import { cleaningProcess, getService, services } from "@/content/services";
-import { site, phoneHref, formatPhone } from "@/content/site";
+import type { PriceRow } from "@/content/pricing";
+import { serviceSlugs } from "@/content/services";
+import { phoneHref, formatPhone } from "@/content/site";
+import { findService, getContent } from "@/lib/content";
 import { breadcrumbSchema, faqSchema, pageMetadata, serviceSchema } from "@/lib/seo";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+  return serviceSlugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const detail = serviceDetails[slug];
+  const detail = (await getContent()).serviceDetails[slug];
   if (!detail) return {};
   return pageMetadata({
     title: detail.seoTitle,
@@ -33,16 +32,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-const priceRows: Record<string, { rows: typeof sumpPrices; icon: "sump" | "tank"; caption: string; captionKn: string }> = {
-  "sump-cleaning": { rows: sumpPrices, icon: "sump", caption: "Sump cleaning prices", captionKn: "ಸಂಪ್ ಶುಚಿಗೊಳಿಸುವಿಕೆ ದರಗಳು" },
-  "tank-cleaning": { rows: tankPrices, icon: "tank", caption: "Tank cleaning prices", captionKn: "ಟ್ಯಾಂಕ್ ಶುಚಿಗೊಳಿಸುವಿಕೆ ದರಗಳು" },
-};
-
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
-  const service = getService(slug);
-  const detail = serviceDetails[slug];
+  const c = await getContent();
+  const service = findService(c, slug);
+  const detail = c.serviceDetails[slug];
   if (!service || !detail) notFound();
+
+  const { areas, cleaningProcess, services } = c;
+  const phone = c.business.contact.phones[0];
+  const whatsapp = c.business.contact.whatsapp;
+  const priceRows: Record<string, { rows: PriceRow[]; icon: "sump" | "tank"; caption: string; captionKn: string }> = {
+    "sump-cleaning": { rows: c.sumpPrices, icon: "sump", caption: "Sump cleaning prices", captionKn: "ಸಂಪ್ ಶುಚಿಗೊಳಿಸುವಿಕೆ ದರಗಳು" },
+    "tank-cleaning": { rows: c.tankPrices, icon: "tank", caption: "Tank cleaning prices", captionKn: "ಟ್ಯಾಂಕ್ ಶುಚಿಗೊಳಿಸುವಿಕೆ ದರಗಳು" },
+  };
 
   const path = `/services/${slug}`;
   const prices = priceRows[slug];
@@ -61,7 +64,7 @@ export default async function ServicePage({ params }: Props) {
       >
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <a
-            href={whatsappUrl(enquiry)}
+            href={whatsappUrl(whatsapp, enquiry)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-whatsapp px-6 py-4 text-lg font-bold text-white shadow-lg shadow-whatsapp/30 transition hover:-translate-y-0.5 hover:bg-whatsapp-dark"
@@ -69,10 +72,10 @@ export default async function ServicePage({ params }: Props) {
             <WhatsAppIcon className="h-6 w-6" /> Book on WhatsApp
           </a>
           <a
-            href={phoneHref(site.contact.phones[0])}
+            href={phoneHref(phone)}
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-white/10 px-6 py-4 text-lg font-bold text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
           >
-            <PhoneIcon className="h-5 w-5" /> {formatPhone(site.contact.phones[0])}
+            <PhoneIcon className="h-5 w-5" /> {formatPhone(phone)}
           </a>
         </div>
       </PageHero>
@@ -119,7 +122,7 @@ export default async function ServicePage({ params }: Props) {
                   Every job is different. Send a photo on WhatsApp or call and we&apos;ll give you a quote.
                 </p>
                 <a
-                  href={whatsappUrl(`Hi, I'd like a quote for ${service.title}. My location: `)}
+                  href={whatsappUrl(whatsapp, `Hi, I'd like a quote for ${service.title}. My location: `)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-whatsapp px-5 py-3.5 font-bold text-white hover:bg-whatsapp-dark"
@@ -194,7 +197,7 @@ export default async function ServicePage({ params }: Props) {
       <CTABanner />
       <JsonLd
         data={[
-          serviceSchema({ name: service.title, description: detail.metaDescription, path }),
+          serviceSchema({ name: service.title, description: detail.metaDescription, path, areas }),
           breadcrumbSchema([
             { name: "Services", path: "/services" },
             { name: service.title, path },

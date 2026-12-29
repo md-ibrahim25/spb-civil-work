@@ -1,5 +1,3 @@
-import { prices, priceSentence, sumpPrices, tankPrices } from "./pricing";
-
 // Longer copy for each service's own page (/services/<slug>). Written to answer what
 // customers search for; keep it accurate and confirm details with the client.
 
@@ -17,9 +15,9 @@ export type ServiceDetail = {
 
 export const serviceDetails: Record<string, ServiceDetail> = {
   "sump-cleaning": {
-    seoTitle: `Sump Cleaning in Varthur, Bengaluru | From ${prices.sumpFrom}`,
+    seoTitle: `Sump Cleaning in Varthur, Bengaluru | From {sumpFrom}`,
     metaDescription:
-      `Underground sump cleaning in Varthur, Whitefield & east Bengaluru: sludge removal, disinfection, pressure wash & drying. Fixed prices from ${prices.sumpFrom}.`,
+      `Underground sump cleaning in Varthur, Whitefield & east Bengaluru: sludge removal, disinfection, pressure wash & drying. Fixed prices from {sumpFrom}.`,
     heading: "Water sump cleaning in Bengaluru",
     intro: [
       "Your underground sump stores the water your family drinks, cooks and bathes with. Over time silt settles at the bottom, algae grows on the walls and bacteria build up, especially after the monsoon.",
@@ -34,7 +32,7 @@ export const serviceDetails: Record<string, ServiceDetail> = {
     faqs: [
       {
         q: "How much does sump cleaning cost?",
-        a: `${priceSentence(sumpPrices)}. Larger or tiled sumps: call for a price.`,
+        a: `{sumpPriceList}. Larger or tiled sumps: call for a price.`,
       },
       {
         q: "How long does sump cleaning take?",
@@ -43,9 +41,9 @@ export const serviceDetails: Record<string, ServiceDetail> = {
     ],
   },
   "tank-cleaning": {
-    seoTitle: `Water Tank Cleaning in Bengaluru | From ${prices.tankFrom}`,
+    seoTitle: `Water Tank Cleaning in Bengaluru | From {tankFrom}`,
     metaDescription:
-      `Overhead water tank cleaning in Varthur, Whitefield & east Bengaluru for 500 L to ${prices.largestTank} tanks. Sludge removal, disinfection, pressure wash. From ${prices.tankFrom}.`,
+      `Overhead water tank cleaning in Varthur, Whitefield & east Bengaluru for 500 L to {largestTank} tanks. Sludge removal, disinfection, pressure wash. From {tankFrom}.`,
     heading: "Overhead water tank cleaning in Bengaluru",
     intro: [
       "Rooftop tanks heat up in the sun, which helps algae and bacteria grow, and dust and leaves find their way in. Even a closed plastic tank collects a layer of sludge at the bottom within months.",
@@ -60,7 +58,7 @@ export const serviceDetails: Record<string, ServiceDetail> = {
     faqs: [
       {
         q: "How much does tank cleaning cost?",
-        a: `${priceSentence(tankPrices)}.`,
+        a: `{tankPriceList}.`,
       },
       {
         q: "Can you clean several tanks in one visit?",

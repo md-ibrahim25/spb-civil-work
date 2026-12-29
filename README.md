@@ -28,9 +28,36 @@ npm run lint
 Bookings don't go to a server: the booking form and "Book on WhatsApp" buttons open
 WhatsApp with the customer's details pre-filled, sent to `site.contact.whatsapp`.
 
-## Editing content
+## Website editor (/admin)
 
-All business details live in `content/`, so you rarely need to touch components:
+The client edits text, prices, photos and videos at **https://www.spbcivilworks.com/admin**, a
+Sanity Studio built into the site (Sanity free plan, connected through the Vercel Marketplace).
+
+- **Sign in:** with a Sanity account (Google, GitHub or email). Only people invited to the project
+  can edit: sanity.io/manage → project → Members → Invite (role: Editor or Administrator).
+- **What can be edited:** prices, gallery photos, before/after sliders and YouTube videos,
+  business details (phones, WhatsApp, address, hours, social links), every service (name, photo,
+  text, FAQs, Google title/description), page banners and headings, FAQs, cleaning steps,
+  equipment and area texts. Documents are fixed: they can be changed and published, not added or
+  deleted. Service and area web addresses can't change (the sitemap and 404 rules depend on them).
+- **Going live:** press **Publish**. The site picks up changes within about a minute.
+- **Prices in text:** write `{from}`, `{sumpFrom}`, `{tankFrom}`, `{largestSump}`,
+  `{largestTank}`, `{sumpPriceList}` or `{tankPriceList}` and the site fills in the current price,
+  so text never shows an old price.
+- **Fallback:** `lib/content.ts` merges Sanity with the built-in content in `content/`. If Sanity
+  is empty or unreachable, or a field is left blank, the site shows the built-in text and photos.
+- **First-time setup** (already done for production): `scripts/seed-sanity.ts` copies the built-in
+  content and photos into Sanity. It skips documents that already exist, so it never overwrites
+  the client's edits. Run it from a folder whose path has no backslash:
+  `npx tsx --env-file=.env.local scripts/seed-sanity.ts` (after `vercel env pull .env.local`).
+- **CORS:** the editor only works from addresses allowed in sanity.io/manage → project → API →
+  CORS origins (`https://www.spbcivilworks.com` and `http://localhost:3000`, "Allow credentials" on).
+- Customer reviews are approved separately at `/admin/reviews` (password login, see below).
+
+## Editing content in code
+
+The built-in content (used as the fallback above, and for anything not in the editor) lives in
+`content/`:
 
 - `content/site.ts`: name, phone numbers, WhatsApp number, address, hours, service areas, menu
 - `content/services.ts`: services, the 4-step cleaning process, equipment
@@ -95,7 +122,7 @@ service pages). **Nothing appears on the site until the client approves it.**
 - **Google reviews:** once the Google Business Profile exists, paste its "Ask for reviews" link into
   `googleReviewUrl` in `content/site.ts` to show a "Review us on Google" button.
 - Without the database or `ADMIN_PASSWORD`, the site still works: the form says reviews aren't
-  open yet, and `/admin` returns "not found".
+  open yet, and `/admin/reviews` returns "not found".
 - Only real customer reviews: never add made-up ones (it's misleading and against Google's policies).
 
 ## SEO

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { areas } from "@/content/areas";
-import { services } from "@/content/services";
+import { areaSlugs } from "@/content/areas";
+import { serviceSlugs } from "@/content/services";
 import { adminEnabled, isAdminAuthorized } from "@/lib/admin-auth";
 
 const known = {
-  services: new Set(services.map((s) => s.slug)),
-  areas: new Set(areas.map((a) => a.slug)),
+  services: new Set(serviceSlugs),
+  areas: new Set(areaSlugs),
 };
 
 const notFound = (request: NextRequest) => NextResponse.rewrite(new URL("/__not-found", request.url));
@@ -14,7 +14,8 @@ const notFound = (request: NextRequest) => NextResponse.rewrite(new URL("/__not-
 export function proxy(request: NextRequest) {
   const [, section, slug] = request.nextUrl.pathname.split("/");
 
-  // /admin: ask for the password (browser login prompt). Off entirely without ADMIN_PASSWORD.
+  // /admin/reviews: ask for the password (browser login prompt). Off entirely without
+  // ADMIN_PASSWORD. The content editor at /admin has its own login (Sanity accounts).
   if (section === "admin") {
     if (!adminEnabled()) return notFound(request);
     if (isAdminAuthorized(request.headers.get("authorization"))) return NextResponse.next();
@@ -32,5 +33,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/services/:slug", "/areas/:slug", "/admin/:path*"],
+  matcher: ["/services/:slug", "/areas/:slug", "/admin/reviews/:path*"],
 };

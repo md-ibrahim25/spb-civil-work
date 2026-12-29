@@ -3,9 +3,8 @@ import { CTABanner } from "@/components/Blocks";
 import { ArrowIcon, PinIcon } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
 import { Container, PageHero } from "@/components/Section";
-import { areas } from "@/content/areas";
+import { getContent } from "@/lib/content";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
-import { images } from "@/content/images";
 
 export const metadata = pageMetadata({
   title: "Areas We Serve in East Bengaluru",
@@ -14,16 +13,11 @@ export const metadata = pageMetadata({
   path: "/areas",
 });
 
-export default function AreasPage() {
+export default async function AreasPage() {
+  const { pages, areas } = await getContent();
   return (
     <>
-      <PageHero
-        image={images.hero.areas}
-        eyebrow="Service areas"
-        title="Areas we serve"
-        titleKn="ನಾವು ಸೇವೆ ನೀಡುವ ಪ್ರದೇಶಗಳು"
-        intro="Based in Muthsandra near Varthur, we cover homes, apartments and businesses across east Bengaluru."
-      />
+      <PageHero {...pages.areas} />
 
       <section className="bg-surface py-20 sm:py-24">
         <Container>

@@ -1,7 +1,5 @@
-import { areas } from "./areas";
-import { images } from "./images";
 
-// Business details used across the whole site. Edit here to update everywhere.
+// Business details used across the whole site.
 // Values marked "placeholder" / "default" are awaiting confirmation from the client.
 
 // The site's main address, matching the logo badge. Vercel redirects the bare
@@ -17,16 +15,32 @@ function siteUrl() {
   return "http://localhost:3000";
 }
 
+// Fixed details: the business name, web address and menu. Not editable in the admin.
 export const site = {
   name: "SPB Civil Work Cleaning Service",
   shortName: "SPB Cleaning",
   nameKn: "ಎಸ್ ಪಿ ಬಿ ಸಿವಿಲ್ ವರ್ಕ್ ಕ್ಲೀನಿಂಗ್ ಸರ್ವೀಸ್",
+  // Absolute site address for the sitemap, canonical tags and share previews.
+  url: siteUrl(),
+
+  nav: [
+    { label: "Home", href: "/" },
+    { label: "Services", href: "/services" },
+    { label: "Prices", href: "/pricing" },
+    { label: "Our Work", href: "/gallery" },
+    { label: "Reviews", href: "/reviews" },
+    { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
+  ],
+} as const;
+
+// Business details the client edits in the admin ("Business details"). These are the
+// built-in defaults, used until Sanity has its own copy (see lib/content.ts).
+export const business = {
   tagline: "Water sump & tank cleaning in Bengaluru",
   taglineKn: "ನೀರಿನ ಸಂಪ್ ಮತ್ತು ಟ್ಯಾಂಕ್ ಶುಚಿಗೊಳಿಸುವಿಕೆ",
   description:
     "Professional water sump and overhead tank cleaning, pipe acid wash, waterproof grouting, waterproof paint and toilet cleaning in Varthur and nearby areas of Bengaluru (Bangalore).",
-  // Absolute site address for the sitemap, canonical tags and share previews.
-  url: siteUrl(),
 
   contact: {
     phones: ["9148298431", "9707045806"],
@@ -63,20 +77,9 @@ export const site = {
     { label: "Instagram", url: null },
     { label: "YouTube", url: null },
   ] as { label: string; url: string | null }[],
+};
 
-  // Names of the areas we serve (details in content/areas.ts).
-  serviceAreas: areas.map((a) => a.name),
-
-  nav: [
-    { label: "Home", href: "/" },
-    { label: "Services", href: "/services" },
-    { label: "Prices", href: "/pricing" },
-    { label: "Our Work", href: "/gallery" },
-    { label: "Reviews", href: "/reviews" },
-    { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
-  ],
-} as const;
+export type Business = typeof business;
 
 export const phoneHref = (phone: string) => `tel:+91${phone}`;
 
@@ -100,12 +103,8 @@ export const bookingSteps = [
   },
 ];
 
-// Full-width photo behind the home hero. Set to null for a plain dark background.
-export const heroImage: string | null = images.hero.home;
-
-export const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  site.contact.mapQuery,
-)}`;
+export const directionsUrl = (mapQuery: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
 
 // Short reasons to trust us, shown in the strip under the home hero.
 export const trustPoints = [

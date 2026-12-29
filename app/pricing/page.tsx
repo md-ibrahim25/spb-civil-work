@@ -1,31 +1,28 @@
+import type { Metadata } from "next";
 import { CTABanner, Faq } from "@/components/Blocks";
 import { CheckIcon } from "@/components/Icons";
 import { PriceCalculator } from "@/components/PriceCalculator";
 import { PriceTable } from "@/components/PriceTable";
 import { JsonLd } from "@/components/JsonLd";
 import { Container, PageHero, SectionHeading } from "@/components/Section";
-import { faqs } from "@/content/faq";
-import { included, prices, pricingNotes, sumpPrices, tankPrices } from "@/content/pricing";
+import { getContent } from "@/lib/content";
 import { breadcrumbSchema, faqSchema, pageMetadata } from "@/lib/seo";
-import { images } from "@/content/images";
 
-export const metadata = pageMetadata({
-  title: "Sump & Tank Cleaning Prices in Bengaluru",
-  description:
-    `Fixed prices: sump cleaning from ${prices.sumpFrom} and overhead tank cleaning from ${prices.tankFrom} in Varthur & east Bengaluru. Every cleaning step included.`,
-  path: "/pricing",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { prices } = await getContent();
+  return pageMetadata({
+    title: "Sump & Tank Cleaning Prices in Bengaluru",
+    description:
+      `Fixed prices: sump cleaning from ${prices.sumpFrom} and overhead tank cleaning from ${prices.tankFrom} in Varthur & east Bengaluru. Every cleaning step included.`,
+    path: "/pricing",
+  });
+}
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const { pages, included, sumpPrices, tankPrices, pricingNotes, faqs } = await getContent();
   return (
     <>
-      <PageHero
-        image={images.hero.pricing}
-        eyebrow="Prices"
-        title="Simple, fixed prices"
-        titleKn="ಶುಚಿಗೊಳಿಸುವಿಕೆ ದರಗಳು"
-        intro="Know the price before we arrive. No hidden charges."
-      >
+      <PageHero {...pages.pricing}>
         <ul className="mt-8 flex flex-wrap gap-2">
           {included.map((item) => (
             <li

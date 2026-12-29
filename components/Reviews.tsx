@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { services } from "@/content/services";
-import { site } from "@/content/site";
+import { getContent } from "@/lib/content";
 import { getApprovedReviews, summarize, type PublicReview } from "@/lib/reviews";
 import { ArrowIcon, StarIcon } from "./Icons";
 import { Container, SectionHeading } from "./Section";
@@ -59,11 +59,12 @@ export function RatingSummary({ reviews }: { reviews: PublicReview[] }) {
   );
 }
 
-export function GoogleReviewButton() {
-  if (!site.googleReviewUrl) return null;
+export async function GoogleReviewButton() {
+  const { googleReviewUrl } = (await getContent()).business;
+  if (!googleReviewUrl) return null;
   return (
     <a
-      href={site.googleReviewUrl}
+      href={googleReviewUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-bold text-ink ring-1 ring-slate-300 transition hover:-translate-y-0.5 hover:ring-brand"

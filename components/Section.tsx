@@ -1,5 +1,5 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
+import { Picture, type ImageSource } from "./Picture";
 
 export function Eyebrow({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
@@ -57,13 +57,13 @@ export function DarkBackdrop({
 }: {
   children: ReactNode;
   underHeader?: boolean;
-  image?: string | null;
+  image?: ImageSource | null;
 }) {
   return (
     <section className={`relative overflow-hidden bg-night text-white ${underHeader ? "-mt-[78px] pt-[78px]" : ""}`}>
       {image && (
         <>
-          <Image src={image} alt="" fill preload loading="eager" sizes="100vw" className="object-cover" />
+          <Picture src={image} alt="" fill preload loading="eager" sizes="100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-night via-night/85 to-night/40" aria-hidden />
         </>
       )}
@@ -94,7 +94,7 @@ export function PageHero({
   title: string;
   titleKn?: string;
   intro?: string;
-  image?: string;
+  image?: ImageSource;
   children?: ReactNode;
 }) {
   return (

@@ -4,16 +4,19 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { TopBar } from "@/components/TopBar";
 import { JsonLd } from "@/components/JsonLd";
+import { SiteChrome } from "@/components/SiteChrome";
 import { site } from "@/content/site";
+import { getContent } from "@/lib/content";
 import { localBusinessSchema } from "@/lib/seo";
 // Fonts are bundled with the site (not fetched from Google at build time).
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/archivo";
 import "@fontsource-variable/noto-sans-kannada";
 import "./globals.css";
-import { prices } from "@/content/pricing";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { prices } = await getContent();
+  return {
   metadataBase: new URL(site.url),
   title: {
     default: "Sump & Tank Cleaning in Varthur, Bengaluru | SPB Cleaning",
@@ -34,13 +37,15 @@ export const metadata: Metadata = {
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }
     : undefined,
   formatDetection: { telephone: true },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#06142b",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const content = await getContent();
   return (
     <html lang="en" className="h-full antialiased">
       <body className="flex min-h-full flex-col font-sans">
@@ -50,14 +55,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <TopBar />
-        <Header />
+        <SiteChrome>
+          <TopBar />
+          <Header phone={content.business.contact.phones[0]} />
+        </SiteChrome>
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer />
-        <ContactBar />
-        <JsonLd data={localBusinessSchema()} />
+        <SiteChrome>
+          <Footer />
+          <ContactBar />
+          <JsonLd data={localBusinessSchema(content)} />
+        </SiteChrome>
       </body>
     </html>
   );

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { areas } from "@/content/areas";
 import { images } from "@/content/images";
-import { formatRupees, prices, sumpPrices, tankPrices } from "@/content/pricing";
-import { services } from "@/content/services";
+import { formatRupees } from "@/content/pricing";
 import { directionsUrl, site } from "@/content/site";
+import type { Content } from "./content";
 
 // Metadata for a page: title, description, canonical URL and social share tags.
 // The share image comes from the nearest opengraph-image file.
@@ -44,9 +43,10 @@ export const absoluteUrl = (path: string) => new URL(path, site.url).toString();
 const businessId = () => absoluteUrl("/#business");
 
 // The business itself. Rendered on every page from the root layout.
-export function localBusinessSchema() {
-  const { geo } = site.contact;
-  const profiles = site.profiles.flatMap((p) => (p.url ? [p.url] : []));
+export function localBusinessSchema({ business, areas, services, prices, sumpPrices, tankPrices }: Content) {
+  const { contact } = business;
+  const { geo } = contact;
+  const profiles = business.profiles.flatMap((p) => (p.url ? [p.url] : []));
   return {
     "@context": "https://schema.org",
     // The closest schema.org type for a cleaning and waterproofing business; a kind of LocalBusiness.
@@ -54,27 +54,27 @@ export function localBusinessSchema() {
     "@id": businessId(),
     name: site.name,
     alternateName: site.nameKn,
-    description: site.description,
+    description: business.description,
     url: site.url,
     image: absoluteUrl(images.hero.home),
     logo: absoluteUrl(images.emblem),
-    telephone: site.contact.phones.map((p) => `+91${p}`),
+    telephone: contact.phones.map((p) => `+91${p}`),
     address: {
       "@type": "PostalAddress",
-      streetAddress: `${site.contact.address[0]}, ${site.contact.address[1]}`,
+      streetAddress: `${contact.address[0]}, ${contact.address[1] ?? ""}`.replace(/, $/, ""),
       addressLocality: "Bengaluru",
       addressRegion: "Karnataka",
       postalCode: "560087",
       addressCountry: "IN",
     },
-    hasMap: directionsUrl,
+    hasMap: directionsUrl(contact.mapQuery),
     ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.latitude, longitude: geo.longitude } } : {}),
     ...(profiles.length ? { sameAs: profiles } : {}),
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: site.contact.opens,
-      closes: site.contact.closes,
+      opens: contact.opens,
+      closes: contact.closes,
     },
     areaServed: areas.map((a) => ({ "@type": "Place", name: `${a.name}, Bengaluru` })),
     priceRange: `${formatRupees(prices.min)} – ${formatRupees(prices.max)}`,
@@ -100,7 +100,17 @@ export function localBusinessSchema() {
   };
 }
 
-export function serviceSchema({ name, description, path }: { name: string; description: string; path: string }) {
+export function serviceSchema({
+  name,
+  description,
+  path,
+  areas,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  areas: { name: string }[];
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",

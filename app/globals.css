@@ -108,3 +108,8 @@ body {
     animation: none !important;
   }
 }
+
+/* The content editor (/admin) fills the screen: hide the site's header, footer and buttons. */
+body:has([data-site-editor]) [data-site-chrome] {
+  display: none;
+}

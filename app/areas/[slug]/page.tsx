@@ -6,22 +6,22 @@ import { PinIcon } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
 import { PriceCalculator } from "@/components/PriceCalculator";
 import { Container, PageHero, SectionHeading } from "@/components/Section";
-import { areas, getArea } from "@/content/areas";
-import { images } from "@/content/images";
-import { prices } from "@/content/pricing";
-import { cleaningProcess, services } from "@/content/services";
+import { areaSlugs } from "@/content/areas";
+import { findArea, getContent } from "@/lib/content";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return areas.map((a) => ({ slug: a.slug }));
+  return areaSlugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const area = getArea(slug);
+  const c = await getContent();
+  const area = findArea(c, slug);
   if (!area) return {};
+  const { prices } = c;
   return pageMetadata({
     title: `Sump & Tank Cleaning in ${area.name}, Bengaluru`,
     description: `Sump and tank cleaning in ${area.name}, Bengaluru: sludge removal, disinfection, pressure wash and drying. Fixed prices from ${prices.from}. Book on WhatsApp.`,
@@ -32,16 +32,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AreaPage({ params }: Props) {
   const { slug } = await params;
-  const area = getArea(slug);
+  const c = await getContent();
+  const area = findArea(c, slug);
   if (!area) notFound();
+  const { cleaningProcess, services } = c;
 
   const path = `/areas/${slug}`;
-  const nearby = area.nearby.map(getArea).filter((a) => a !== undefined);
+  const nearby = area.nearby.map((s) => findArea(c, s)).filter((a) => a !== undefined);
 
   return (
     <>
       <PageHero
-        image={images.hero.areas}
+        image={c.pages.areas.image}
         eyebrow={`Serving ${area.name}`}
         title={`Sump & tank cleaning in ${area.name}`}
         titleKn={area.nameKn}

@@ -1,8 +1,7 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { areas } from "@/content/areas";
 import { site, phoneHref, formatPhone } from "@/content/site";
-import { services } from "@/content/services";
+import { getContent } from "@/lib/content";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { ClockIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./Icons";
 import { Logo } from "./Logo";
@@ -16,16 +15,17 @@ async function currentYear() {
 
 export async function Footer() {
   const year = await currentYear();
-  const profiles = site.profiles.flatMap((p) => (p.url ? [{ label: p.label, url: p.url }] : []));
+  const { business, services, areas } = await getContent();
+  const profiles = business.profiles.flatMap((p) => (p.url ? [{ label: p.label, url: p.url }] : []));
   return (
     // Extra bottom padding on mobile leaves room for the floating call/WhatsApp bar.
     <footer className="bg-night pb-24 text-slate-300 lg:pb-0">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">
           <Logo light />
-          <p className="mt-4 text-sm leading-relaxed">{site.description}</p>
+          <p className="mt-4 text-sm leading-relaxed">{business.description}</p>
           <p lang="kn" className="mt-3 font-kannada text-sm text-water">
-            {site.taglineKn}
+            {business.taglineKn}
           </p>
         </div>
 
@@ -58,7 +58,7 @@ export async function Footer() {
         <div>
           <h2 className="font-display text-sm font-bold uppercase tracking-widest text-white">Contact</h2>
           <ul className="mt-4 space-y-3 text-sm">
-            {site.contact.phones.map((p) => (
+            {business.contact.phones.map((p) => (
               <li key={p}>
                 <a href={phoneHref(p)} className="flex items-center gap-2 hover:text-white">
                   <PhoneIcon className="h-4 w-4 shrink-0 text-water" />
@@ -67,7 +67,7 @@ export async function Footer() {
               </li>
             ))}
             <li>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white">
+              <a href={whatsappUrl(business.contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white">
                 <WhatsAppIcon className="h-4 w-4 shrink-0 text-water" />
                 WhatsApp us
               </a>
@@ -75,7 +75,7 @@ export async function Footer() {
             <li className="flex gap-2">
               <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-water" />
               <address className="not-italic">
-                {site.contact.address.map((line) => (
+                {business.contact.address.map((line) => (
                   <span key={line} className="block">
                     {line}
                   </span>
@@ -84,7 +84,7 @@ export async function Footer() {
             </li>
             <li className="flex items-center gap-2">
               <ClockIcon className="h-4 w-4 shrink-0 text-water" />
-              {site.contact.hours}
+              {business.contact.hours}
             </li>
           </ul>
           {profiles.length > 0 && (

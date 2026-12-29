@@ -3,10 +3,9 @@ import { CTABanner } from "@/components/Blocks";
 import { CheckIcon } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
 import { Container, PageHero, SectionHeading } from "@/components/Section";
-import { site } from "@/content/site";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 import { images } from "@/content/images";
-import { cleaningProcess } from "@/content/services";
+import { getContent } from "@/lib/content";
+import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "About Us: Local Sump & Tank Cleaners in Varthur",
@@ -15,49 +14,21 @@ export const metadata = pageMetadata({
   path: "/about",
 });
 
-// Placeholder copy: confirm the story, years in business and team details with the client.
-const values = [
-  "Clean, safe drinking water for every family",
-  "Honest, fixed prices with no surprises",
-  "Proper equipment and safe disinfectants",
-  "On time, and we leave the site tidy",
-];
-
-const signs = [
-  "Water smells or tastes odd",
-  "Water looks cloudy or yellowish",
-  "Sludge or particles in buckets",
-  "It's been 6 months since the last clean",
-];
-
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { pages, about } = await getContent();
+  const { values, signs } = about;
   return (
     <>
-      <PageHero
-        image={images.hero.about}
-        eyebrow="About us"
-        title="A local team that cares about your water"
-        titleKn="ನಮ್ಮ ಬಗ್ಗೆ"
-        intro={site.tagline}
-      />
+      <PageHero {...pages.about} />
 
       <section className="py-20 sm:py-24">
         <Container className="grid gap-12 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <SectionHeading eyebrow="Who we are" title="Based in Muthsandra, serving east Bengaluru" />
             <div className="reveal mt-6 space-y-4 text-lg text-muted">
-              <p>
-                {site.name} serves homes, apartments and businesses across Varthur, Whitefield and nearby areas.
-              </p>
-              <p>
-                Dirty sumps and tanks collect sludge, algae and bacteria that end up in the water you drink, cook
-                and bathe with. We clean them properly, with a tested {cleaningProcess.length}-step process and professional machines,
-                so your family gets clean, safe water.
-              </p>
-              <p>
-                Besides cleaning, we also handle pipe acid wash, waterproof grouting, waterproof paint and toilet
-                cleaning, so one call takes care of your water and leak problems.
-              </p>
+              {about.story.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
           </div>
           <div className="space-y-8">

@@ -3,7 +3,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ReviewForm } from "@/components/ReviewForm";
 import { GoogleReviewButton, RatingSummary, ReviewCard } from "@/components/Reviews";
 import { Container, PageHero, SectionHeading } from "@/components/Section";
-import { images } from "@/content/images";
+import { getContent } from "@/lib/content";
 import { getApprovedReviews } from "@/lib/reviews";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 
@@ -15,17 +15,11 @@ export const metadata = pageMetadata({
 });
 
 export default async function ReviewsPage() {
-  const reviews = await getApprovedReviews();
+  const [reviews, { pages }] = await Promise.all([getApprovedReviews(), getContent()]);
 
   return (
     <>
-      <PageHero
-        image={images.hero.reviews}
-        eyebrow="Reviews"
-        title="What our customers say"
-        titleKn="ಗ್ರಾಹಕರ ಅಭಿಪ್ರಾಯ"
-        intro="Honest feedback from homes and businesses we've cleaned for. Had a cleaning done? Tell us how it went."
-      />
+      <PageHero {...pages.reviews} />
 
       <section className="bg-surface py-20 sm:py-24">
         <Container>

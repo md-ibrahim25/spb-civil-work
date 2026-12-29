@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import { Picture, type ImageSource } from "./Picture";
 
 // Drag the handle (or use arrow keys) to compare a before and after photo.
 export function BeforeAfter({
@@ -10,8 +10,8 @@ export function BeforeAfter({
   alt,
   eager = false,
 }: {
-  before: string;
-  after: string;
+  before: ImageSource;
+  after: ImageSource;
   alt: string;
   // Set when the slider is visible on page load, so the photos aren't lazy-loaded.
   eager?: boolean;
@@ -21,9 +21,9 @@ export function BeforeAfter({
 
   return (
     <div className="relative aspect-[4/5] select-none overflow-hidden rounded-3xl shadow-2xl shadow-slate-900/20 ring-1 ring-slate-200 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-water">
-      <Image src={after} alt={`${alt}: after cleaning`} fill loading={loading} sizes="(min-width: 1024px) 450px, 100vw" className="object-cover" />
+      <Picture src={after} alt={`${alt}: after cleaning`} fill loading={loading} sizes="(min-width: 1024px) 450px, 100vw" className="object-cover" />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-        <Image src={before} alt={`${alt}: before cleaning`} fill loading={loading} sizes="(min-width: 1024px) 450px, 100vw" className="object-cover" />
+        <Picture src={before} alt={`${alt}: before cleaning`} fill loading={loading} sizes="(min-width: 1024px) 450px, 100vw" className="object-cover" />
       </div>
 
       <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-night/80 px-3 py-1 text-sm font-bold text-white backdrop-blur">

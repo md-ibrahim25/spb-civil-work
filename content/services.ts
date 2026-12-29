@@ -1,7 +1,10 @@
+import type { ImageSource } from "@/components/Picture";
 import { images } from "./images";
-import { prices } from "./pricing";
 
 // Services from the client's flyer. `icon` picks an illustration in components/Icons.tsx.
+// Built-in defaults: the client edits the text and photos in the admin (Sanity). The six
+// slugs are fixed (pages, sitemap and proxy.ts rely on them); services can't be added there.
+// Words in {braces} are replaced with current prices (see content/pricing.ts).
 
 export type ServiceIcon = "sump" | "tank" | "pipe" | "grout" | "paint" | "toilet";
 
@@ -12,7 +15,7 @@ export type Service = {
   icon: ServiceIcon;
   category: "Cleaning" | "Waterproofing";
   // Photo shown at the top of the service card (optional).
-  image?: string;
+  image?: ImageSource;
   summary: string;
   points: string[];
   // Shown on the services page. "See price list" links to /pricing.
@@ -34,7 +37,7 @@ export const services: Service[] = [
       "Walls and floor scrubbed and pressure washed",
       "Disinfected with potassium permanganate and chlorine",
     ],
-    price: `From ${prices.sumpFrom}`,
+    price: "From {sumpFrom}",
   },
   {
     slug: "tank-cleaning",
@@ -44,13 +47,13 @@ export const services: Service[] = [
     category: "Cleaning",
     image: images.services.tank,
     summary:
-      `Plastic (Sintex-type) and concrete overhead tanks cleaned and disinfected, 500 L to ${prices.largestTank}.`,
+      "Plastic (Sintex-type) and concrete overhead tanks cleaned and disinfected, 500 L to {largestTank}.",
     points: [
       "Dirt and algae removed with a wet/dry vacuum",
       "Anti-bacterial spray on all inside surfaces",
       "Rinsed and dried before refilling",
     ],
-    price: `From ${prices.tankFrom}`,
+    price: "From {tankFrom}",
   },
   {
     slug: "pipe-acid-wash",
@@ -158,6 +161,5 @@ export const equipment = [
   { name: "Submersible sludge pump", text: "Empties sumps quickly and completely" },
 ];
 
-export function getService(slug: string) {
-  return services.find((s) => s.slug === slug);
-}
+// Fixed list of service addresses (/services/<slug>).
+export const serviceSlugs = services.map((s) => s.slug);

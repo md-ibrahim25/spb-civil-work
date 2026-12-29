@@ -77,6 +77,10 @@ export const areas: Area[] = [
   },
 ];
 
+// Fixed list of area addresses (/areas/<slug>). The client edits the text in the admin,
+// but can't add areas there: pages, the sitemap and proxy.ts rely on this list.
+export const areaSlugs = areas.map((a) => a.slug);
+
 export function getArea(slug: string) {
   return areas.find((a) => a.slug === slug);
 }

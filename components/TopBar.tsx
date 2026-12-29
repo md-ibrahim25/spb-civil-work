@@ -1,8 +1,10 @@
-import { site, phoneHref, formatPhone } from "@/content/site";
+import { phoneHref, formatPhone } from "@/content/site";
+import { getContent } from "@/lib/content";
 import { PhoneIcon, PinIcon } from "./Icons";
 
 // Thin strip above the header: service area on the left, phone numbers on the right.
-export function TopBar() {
+export async function TopBar() {
+  const { business } = await getContent();
   return (
     <div className="bg-night text-[13px] text-slate-300">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
@@ -13,7 +15,7 @@ export function TopBar() {
           </span>
         </p>
         <ul className="flex items-center gap-4">
-          {site.contact.phones.map((p, i) => (
+          {business.contact.phones.map((p, i) => (
             <li key={p} className={i > 0 ? "hidden sm:block" : undefined}>
               <a href={phoneHref(p)} className="flex items-center gap-1.5 font-semibold text-white hover:text-aqua">
                 <PhoneIcon className="h-3.5 w-3.5 text-aqua" />

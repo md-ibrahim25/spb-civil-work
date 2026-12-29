@@ -1,4 +1,4 @@
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BeforeAfter } from "@/components/BeforeAfter";
 import { AreaMarquee, Audiences, BookingSteps, CTABanner, Faq, ProcessSteps, ServiceBento, TrustStrip } from "@/components/Blocks";
@@ -6,29 +6,23 @@ import { ArrowIcon, CheckIcon, ClockIcon, DropIcon, PhoneIcon, PinIcon, ShieldIc
 import { PriceCalculator } from "@/components/PriceCalculator";
 import { ReviewsSection } from "@/components/Reviews";
 import { JsonLd } from "@/components/JsonLd";
+import { Picture } from "@/components/Picture";
 import { Container, DarkBackdrop, SectionHeading } from "@/components/Section";
-import { faqs } from "@/content/faq";
-import { beforeAfterPairs } from "@/content/gallery";
-import { images } from "@/content/images";
-import { included, prices } from "@/content/pricing";
-import { cleaningProcess, equipment, services } from "@/content/services";
-import { directionsUrl, heroImage, site, phoneHref, formatPhone } from "@/content/site";
+import { directionsUrl, phoneHref, formatPhone } from "@/content/site";
+import { getContent } from "@/lib/content";
 import { faqSchema, pageMetadata } from "@/lib/seo";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-export const metadata = pageMetadata({
-  title: "Sump & Tank Cleaning in Varthur, Bengaluru | SPB Cleaning",
-  description:
-    `Sump and tank cleaning in Varthur, Whitefield & east Bengaluru (Bangalore): sludge removal, disinfection, pressure wash and drying. Fixed prices from ${prices.from}.`,
-  path: "/",
-  exactTitle: true,
-});
-
-const quickFacts = [
-  { icon: SparkleIcon, value: `${cleaningProcess.length}-step`, label: "deep clean" },
-  { icon: ShieldIcon, value: "Safe", label: "disinfectants" },
-  { icon: ClockIcon, value: "1–3 hrs", label: "most jobs" },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const { prices } = await getContent();
+  return pageMetadata({
+    title: "Sump & Tank Cleaning in Varthur, Bengaluru | SPB Cleaning",
+    description:
+      `Sump and tank cleaning in Varthur, Whitefield & east Bengaluru (Bangalore): sludge removal, disinfection, pressure wash and drying. Fixed prices from ${prices.from}.`,
+    path: "/",
+    exactTitle: true,
+  });
+}
 
 const reasons = [
   {
@@ -48,37 +42,46 @@ const reasons = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const c = await getContent();
+  const { business, home } = c;
+  const phone = business.contact.phones[0];
+  const slogan = home.slogan.slice(0, -1);
+  const highlight = home.slogan[home.slogan.length - 1];
+  const quickFacts = [
+    { icon: SparkleIcon, value: `${c.cleaningProcess.length}-step`, label: "deep clean" },
+    { icon: ShieldIcon, value: "Safe", label: "disinfectants" },
+    { icon: ClockIcon, value: "1–3 hrs", label: "most jobs" },
+  ];
+  const pair = c.beforeAfterPairs[0];
+
   return (
     <>
       {/* Hero */}
-      <DarkBackdrop underHeader image={heroImage}>
+      <DarkBackdrop underHeader image={home.image}>
         <Container className="grid items-center gap-12 pb-24 pt-12 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:pb-32 lg:pt-20">
           <div>
             {/* The h1 carries the search phrase; the big slogan below is presentational. */}
             <h1 className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-aqua ring-1 ring-white/15">
               <span className="h-1.5 w-1.5 rounded-full bg-aqua" aria-hidden />
-              Sump &amp; tank cleaning in Varthur, Bengaluru
+              {home.badge}
             </h1>
             <p className="mt-5 font-display text-[2.6rem] font-black leading-[1.02] sm:text-6xl lg:text-[4.25rem]">
-              Clean sumps.
-              <br />
-              Safe tanks.
-              <br />
-              <span className="text-gradient">Healthy water.</span>
+              {slogan.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+              <span className="block text-gradient">{highlight}</span>
             </p>
             <p lang="kn" className="mt-4 font-kannada text-lg text-water">
-              {site.taglineKn}
+              {business.taglineKn}
             </p>
-            <p className="mt-5 max-w-xl text-lg text-slate-300">
-              Professional water sump and overhead tank cleaning for homes, apartments and businesses in Varthur,
-              Whitefield and east Bengaluru (Bangalore). We remove the sludge, disinfect, pressure wash and dry, so your family
-              gets clean, safe water. Fixed prices, from {prices.from}.
-            </p>
+            <p className="mt-5 max-w-xl text-lg text-slate-300">{home.intro}</p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
-                href={whatsappUrl("Hi, I'd like to book a sump/tank cleaning. My location:  Preferred date & time: ")}
+                href={whatsappUrl(business.contact.whatsapp, "Hi, I'd like to book a sump/tank cleaning. My location:  Preferred date & time: ")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-whatsapp px-6 py-4 text-lg font-bold text-white shadow-lg shadow-whatsapp/30 transition hover:-translate-y-0.5 hover:bg-whatsapp-dark"
@@ -86,13 +89,13 @@ export default function Home() {
                 <WhatsAppIcon className="h-6 w-6" /> Book on WhatsApp
               </a>
               <a
-                href={phoneHref(site.contact.phones[0])}
+                href={phoneHref(phone)}
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-white/10 px-6 py-4 text-lg font-bold text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
               >
-                <PhoneIcon className="h-5 w-5" /> {formatPhone(site.contact.phones[0])}
+                <PhoneIcon className="h-5 w-5" /> {formatPhone(phone)}
               </a>
               <a
-                href={directionsUrl}
+                href={directionsUrl(business.contact.mapQuery)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-4 font-semibold text-slate-200 transition hover:text-white sm:px-3"
@@ -139,7 +142,7 @@ export default function Home() {
             </Link>
           </div>
           <div className="mt-12">
-            <ServiceBento services={services} />
+            <ServiceBento services={c.services} />
           </div>
         </Container>
       </section>
@@ -148,12 +151,12 @@ export default function Home() {
       <section className="py-20 sm:py-28">
         <Container className="grid items-center gap-12 lg:grid-cols-2">
           <div className="reveal mx-auto w-full max-w-md">
-            <BeforeAfter
-              before={beforeAfterPairs[0].before}
-              after={beforeAfterPairs[0].after}
-              alt={beforeAfterPairs[0].label}
-            />
-            <p className="mt-3 text-center text-sm text-muted">Drag the slider to compare</p>
+            {pair && (
+              <>
+                <BeforeAfter before={pair.before} after={pair.after} alt={pair.label} />
+                <p className="mt-3 text-center text-sm text-muted">Drag the slider to compare</p>
+              </>
+            )}
           </div>
           <div>
             <SectionHeading
@@ -164,7 +167,7 @@ export default function Home() {
             <div className="reveal mt-8 rounded-3xl bg-surface p-6 ring-1 ring-slate-200">
               <h3 className="font-bold text-ink">Every cleaning includes</h3>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {included.map((item) => (
+                {c.included.map((item) => (
                   <li key={item} className="flex items-center gap-2.5 text-ink">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-whatsapp text-white">
                       <CheckIcon className="h-4 w-4" />
@@ -183,7 +186,7 @@ export default function Home() {
         <Container>
           <SectionHeading
             eyebrow="How we clean"
-            title={`Our ${cleaningProcess.length}-step deep clean`}
+            title={`Our ${c.cleaningProcess.length}-step deep clean`}
             titleKn="ನಮ್ಮ ಶುಚಿಗೊಳಿಸುವ ವಿಧಾನ"
             center
           />
@@ -203,15 +206,15 @@ export default function Home() {
               title={<>Cleaned properly, <span className="text-gradient">the first time</span></>}
             />
             <ul className="reveal mt-8 flex flex-wrap gap-2">
-              {equipment.map((e) => (
+              {c.equipment.map((e) => (
                 <li key={e.name} className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/15">
                   {e.name}
                 </li>
               ))}
             </ul>
             <div className="reveal relative mt-8 aspect-[16/10] overflow-hidden rounded-3xl ring-1 ring-white/15">
-              <Image
-                src={images.services.whyUs}
+              <Picture
+                src={home.whyUsImage}
                 alt="Our team applying waterproof coating on a terrace"
                 fill
                 sizes="(min-width: 1024px) 520px, 100vw"
@@ -271,10 +274,10 @@ export default function Home() {
               intro="Answers to what customers ask us most. Anything else? Just call or WhatsApp."
             />
             <a
-              href={phoneHref(site.contact.phones[0])}
+              href={phoneHref(phone)}
               className="reveal mt-6 inline-flex items-center gap-2 font-bold text-brand hover:underline"
             >
-              <PhoneIcon className="h-5 w-5" /> {formatPhone(site.contact.phones[0])}
+              <PhoneIcon className="h-5 w-5" /> {formatPhone(phone)}
             </a>
           </div>
           <div className="reveal">
@@ -291,7 +294,7 @@ export default function Home() {
       </div>
 
       <CTABanner />
-      <JsonLd data={faqSchema(faqs)} />
+      <JsonLd data={faqSchema(c.faqs)} />
     </>
   );
 }

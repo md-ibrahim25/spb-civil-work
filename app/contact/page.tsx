@@ -4,9 +4,9 @@ import { ArrowIcon, ClockIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/compon
 import { JsonLd } from "@/components/JsonLd";
 import { Container, PageHero } from "@/components/Section";
 import { directionsUrl, site, phoneHref, formatPhone } from "@/content/site";
+import { getContent } from "@/lib/content";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
-import { images } from "@/content/images";
 
 export const metadata = pageMetadata({
   title: "Book Sump & Tank Cleaning: Call or WhatsApp",
@@ -15,18 +15,14 @@ export const metadata = pageMetadata({
   path: "/contact",
 });
 
-export default function ContactPage() {
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.contact.mapQuery)}&output=embed`;
+export default async function ContactPage() {
+  const { pages, business, services } = await getContent();
+  const { contact } = business;
+  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(contact.mapQuery)}&output=embed`;
 
   return (
     <>
-      <PageHero
-        image={images.hero.contact}
-        eyebrow="Book & contact"
-        title="Book a cleaning"
-        titleKn="ನಿಮ್ಮ ಸ್ಥಳ, ದಿನಾಂಕ ಮತ್ತು ಸಮಯ ಹಂಚಿಕೊಳ್ಳಿ"
-        intro="Share your location and preferred date & time. We'll confirm on WhatsApp or by phone."
-      >
+      <PageHero {...pages.contact}>
         <div className="mt-10">
           <BookingSteps dark />
         </div>
@@ -37,14 +33,14 @@ export default function ContactPage() {
           <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
             <h2 className="font-display text-3xl font-extrabold text-ink">Booking form</h2>
             <p className="mt-1 mb-6 text-muted">Takes less than a minute.</p>
-            <BookingForm />
+            <BookingForm services={services.map((s) => s.title)} whatsapp={contact.whatsapp} />
           </div>
 
           <aside className="space-y-6">
             <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
               <h2 className="font-display text-xl font-extrabold text-ink">Call or WhatsApp</h2>
               <ul className="mt-4 space-y-3">
-                {site.contact.phones.map((p) => (
+                {contact.phones.map((p) => (
                   <li key={p}>
                     <a href={phoneHref(p)} className="flex items-center gap-3 text-lg font-bold text-brand hover:underline">
                       <PhoneIcon className="h-5 w-5 text-alert" />
@@ -54,7 +50,7 @@ export default function ContactPage() {
                 ))}
                 <li>
                   <a
-                    href={whatsappUrl()}
+                    href={whatsappUrl(contact.whatsapp)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 font-bold text-whatsapp hover:underline"
@@ -67,24 +63,24 @@ export default function ContactPage() {
               <div className="mt-6 flex gap-3 text-muted">
                 <PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                 <address className="not-italic">
-                  {site.contact.address.map((line) => (
+                  {contact.address.map((line) => (
                     <span key={line} className="block">
                       {line}
                     </span>
                   ))}
                   <span lang="kn" className="mt-2 block font-kannada text-sm">
-                    {site.contact.addressKn}
+                    {contact.addressKn}
                   </span>
                 </address>
               </div>
               <p className="mt-4 flex items-center gap-3 text-muted">
                 <ClockIcon className="h-5 w-5 shrink-0 text-brand" />
-                {site.contact.hours}
+                {contact.hours}
               </p>
             </div>
 
             <a
-              href={directionsUrl}
+              href={directionsUrl(contact.mapQuery)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-between rounded-3xl bg-night px-6 py-5 font-bold text-white transition hover:bg-brand"

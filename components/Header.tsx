@@ -12,11 +12,11 @@ function subscribeScroll(callback: () => void) {
   return () => window.removeEventListener("scroll", callback);
 }
 
-export function Header() {
+// `phone`: the main number from the business details (passed in by the root layout).
+export function Header({ phone }: { phone: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > 12, () => false);
-  const phone = site.contact.phones[0];
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);

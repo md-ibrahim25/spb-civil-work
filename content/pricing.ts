@@ -1,6 +1,7 @@
 // Cleaning prices from the client's rate chart (₹, per sump/tank).
-// Everything else on the site ("from ₹…", price ranges) is worked out from these lists,
-// so a price change only needs editing here.
+// These are the built-in defaults: the client edits prices in the admin (Sanity), and
+// lib/content.ts falls back to these only if Sanity isn't reachable.
+// Everything else on the site ("from ₹…", price ranges) is worked out from the price lists.
 
 export type PriceRow = { id: string; label: string; price: number };
 
@@ -27,28 +28,34 @@ export function formatRupees(amount: number) {
   return `₹${amount.toLocaleString("en-IN")}`;
 }
 
-const lowest = (rows: PriceRow[]) => Math.min(...rows.map((r) => r.price));
-const highest = (rows: PriceRow[]) => Math.max(...rows.map((r) => r.price));
-
-// Derived figures used in headings, descriptions and structured data.
-export const prices = {
-  sumpFrom: formatRupees(lowest(sumpPrices)),
-  tankFrom: formatRupees(lowest(tankPrices)),
-  from: formatRupees(Math.min(lowest(sumpPrices), lowest(tankPrices))),
-  min: Math.min(lowest(sumpPrices), lowest(tankPrices)),
-  max: Math.max(highest(sumpPrices), highest(tankPrices)),
-  largestSump: sumpPrices[sumpPrices.length - 1].label.split("–").pop()!.trim(),
-  largestTank: tankPrices[tankPrices.length - 1].label,
-};
-
 // "₹1,100 for 3,000 – 4,000 L, ₹1,200 for …" for FAQ answers.
 export function priceSentence(rows: PriceRow[]) {
   return rows.map((r) => `${formatRupees(r.price)} for ${r.label}`).join(", ");
 }
 
+// Figures worked out from the price lists, used in headings, descriptions and structured data.
+export function derivePrices(sump: PriceRow[], tank: PriceRow[]) {
+  const lowest = (rows: PriceRow[]) => Math.min(...rows.map((r) => r.price));
+  const highest = (rows: PriceRow[]) => Math.max(...rows.map((r) => r.price));
+  return {
+    sumpFrom: formatRupees(lowest(sump)),
+    tankFrom: formatRupees(lowest(tank)),
+    from: formatRupees(Math.min(lowest(sump), lowest(tank))),
+    min: Math.min(lowest(sump), lowest(tank)),
+    max: Math.max(highest(sump), highest(tank)),
+    largestSump: sump[sump.length - 1].label.split("–").pop()!.trim(),
+    largestTank: tank[tank.length - 1].label,
+  };
+}
+
+export type Prices = ReturnType<typeof derivePrices>;
+
+// Words in {braces} in any text are replaced with the current figures, so text stays
+// right when a price changes (see lib/content.ts):
+//   {from} {sumpFrom} {tankFrom} {largestSump} {largestTank} {sumpPriceList} {tankPriceList}
 export const pricingNotes = [
   "Prices are per sump or tank and include every cleaning step: de-watering, sludge removal, disinfection, pressure wash, vacuum cleaning and drying.",
-  `Other sizes, sumps above ${prices.largestSump} and tanks above ${prices.largestTank}: call for price.`,
+  "Other sizes, sumps above {largestSump} and tanks above {largestTank}: call for price.",
   "Tiled sumps: we confirm the price over the phone.",
   "Pipe acid wash, waterproofing and toilet cleaning are priced after inspection.",
 ];

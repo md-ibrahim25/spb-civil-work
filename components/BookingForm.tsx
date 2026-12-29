@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { services } from "@/content/services";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "./Icons";
 
@@ -31,7 +30,8 @@ function formatDate(iso: string) {
 
 const noopSubscribe = () => () => {};
 
-export function BookingForm() {
+// `services`: service names for the dropdown; `whatsapp`: number that receives bookings.
+export function BookingForm({ services, whatsapp }: { services: string[]; whatsapp: string }) {
   const [sent, setSent] = useState(false);
   // Today's date only exists on the client; the page is prerendered at build time.
   const minDate = useSyncExternalStore(noopSubscribe, today, () => undefined);
@@ -53,7 +53,7 @@ export function BookingForm() {
       get("notes") && `Notes: ${get("notes")}`,
     ].filter(Boolean);
 
-    window.open(whatsappUrl(lines.join("\n")), "_blank", "noopener,noreferrer");
+    window.open(whatsappUrl(whatsapp, lines.join("\n")), "_blank", "noopener,noreferrer");
     setSent(true);
   }
 
@@ -84,9 +84,9 @@ export function BookingForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="service" className={labelClass}>Service</label>
-          <select id="service" name="service" required className={inputClass} defaultValue={services[0].title}>
+          <select id="service" name="service" required className={inputClass} defaultValue={services[0]}>
             {services.map((s) => (
-              <option key={s.slug}>{s.title}</option>
+              <option key={s}>{s}</option>
             ))}
           </select>
         </div>

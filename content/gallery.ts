@@ -1,16 +1,20 @@
+import type { ImageSource } from "@/components/Picture";
 import { images } from "./images";
 
-// Real photos from the client's jobs (paths in content/images.ts).
+// Real photos from the client's jobs (paths in content/images.ts). Built-in defaults: the client
+// adds, edits and removes photos and videos in the admin ("Gallery & videos").
 
 // Before/after pairs: each pair MUST be the same tank or sump, or the slider misleads customers.
-export const beforeAfterPairs = [
+export type BeforeAfterPair = { before: ImageSource; after: ImageSource; label: string };
+
+export const beforeAfterPairs: BeforeAfterPair[] = [
   { before: images.tanks.blueBefore, after: images.tanks.blueAfter, label: "Overhead tank (blue)" },
   { before: images.tanks.greyBefore, after: images.tanks.greyAfter, label: "Overhead tank (grey)" },
   { before: images.tanks.whiteBefore, after: images.tanks.whiteAfter, label: "Overhead tank (white)" },
 ];
 
 export type GalleryItem = {
-  src: string;
+  src: ImageSource;
   alt: string;
   caption: string;
   stage: "Before" | "After";
@@ -30,3 +34,7 @@ export const gallery: GalleryItem[] = [
   { src: images.tanks.greyAfter, alt: "Grey overhead tank after cleaning", caption: "Grey tank, after", stage: "After", category: "Tank" },
   { src: images.tanks.blueClean, alt: "Spotless blue water tank after cleaning", caption: "Tank, ready to refill", stage: "After", category: "Tank" },
 ];
+
+// YouTube videos shown on the gallery page. The client adds them in the admin by pasting a link.
+export type Video = { title: string; youtubeId: string };
+export const videos: Video[] = [];

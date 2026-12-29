@@ -2,16 +2,18 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { images } from "@/content/images";
-import { site, formatPhone } from "@/content/site";
+import { formatPhone } from "@/content/site";
+import { getContent } from "./content";
 
 // Share preview image (WhatsApp, Facebook, Google): job photo, dark overlay, title and phone.
 export const ogSize = { width: 1200, height: 630 };
 
 export async function renderOgImage({ title, subtitle }: { title: string; subtitle: string }) {
-  const [photo, emblem, archivo] = await Promise.all([
+  const [photo, emblem, archivo, content] = await Promise.all([
     readFile(join(process.cwd(), "public", images.hero.home)),
     readFile(join(process.cwd(), "public", images.emblem)),
     readFile(join(process.cwd(), "node_modules/@fontsource/archivo/files/archivo-latin-800-normal.woff")),
+    getContent(),
   ]);
   // Archivo has no ₹ glyph, so spell it out in the image.
   const rupees = (text: string) => text.replace(/₹/g, "Rs. ");
@@ -49,7 +51,7 @@ export async function renderOgImage({ title, subtitle }: { title: string; subtit
           </div>
           <div style={{ display: "flex", gap: 16 }}>
             <div style={{ display: "flex", background: "#16a34a", color: "white", fontSize: 28, padding: "12px 24px", borderRadius: 14 }}>
-              WhatsApp / Call {formatPhone(site.contact.whatsapp)}
+              WhatsApp / Call {formatPhone(content.business.contact.whatsapp)}
             </div>
           </div>
         </div>

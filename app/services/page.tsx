@@ -1,9 +1,8 @@
 import { CTABanner, ProcessSteps, ServiceCard } from "@/components/Blocks";
 import { JsonLd } from "@/components/JsonLd";
 import { Container, PageHero, SectionHeading } from "@/components/Section";
-import { equipment, services } from "@/content/services";
+import { getContent } from "@/lib/content";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
-import { images } from "@/content/images";
 
 export const metadata = pageMetadata({
   title: "Sump, Tank Cleaning & Waterproofing in Bengaluru",
@@ -12,16 +11,11 @@ export const metadata = pageMetadata({
   path: "/services",
 });
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const { pages, services, equipment } = await getContent();
   return (
     <>
-      <PageHero
-        image={images.hero.services}
-        eyebrow="Our services"
-        title="Cleaning, disinfection & waterproofing"
-        titleKn="ನಮ್ಮ ಸೇವೆಗಳು"
-        intro="For homes, apartments and commercial buildings across Varthur and east Bengaluru."
-      />
+      <PageHero {...pages.services} />
 
       <section className="bg-surface py-20 sm:py-24">
         <Container>

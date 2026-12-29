@@ -1,15 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
-import { areas } from "@/content/areas";
-import { faqs } from "@/content/faq";
-import { cleaningProcess, type Service } from "@/content/services";
-import { audiences, bookingSteps, site, phoneHref, formatPhone, trustPoints } from "@/content/site";
+import type { Service } from "@/content/services";
+import { phoneHref, formatPhone } from "@/content/site";
+import { getContent } from "@/lib/content";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { Picture } from "./Picture";
 import { ArrowIcon, CheckIcon, PhoneIcon, PinIcon, ServiceIconSvg, WhatsAppIcon } from "./Icons";
 
 const bookMessage = "Hi, I'd like to book a sump/tank cleaning. My location:  Preferred date & time: ";
 
-export function ServiceCard({
+export async function ServiceCard({
   service,
   index,
   detailed = false,
@@ -20,6 +19,7 @@ export function ServiceCard({
   detailed?: boolean;
   featured?: boolean;
 }) {
+  const { business } = await getContent();
   const enquiry = `Hi, I'd like to enquire about ${service.title}. My location: `;
   return (
     <article
@@ -35,7 +35,7 @@ export function ServiceCard({
       )}
       {service.image && (
         <div className="relative -mx-7 -mt-7 mb-6 aspect-[16/9] overflow-hidden">
-          <Image
+          <Picture
             src={service.image}
             alt=""
             fill
@@ -103,7 +103,7 @@ export function ServiceCard({
           {service.price}
         </span>
         <a
-          href={whatsappUrl(enquiry)}
+          href={whatsappUrl(business.contact.whatsapp, enquiry)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Enquire about ${service.title} on WhatsApp`}
@@ -129,7 +129,8 @@ export function ServiceBento({ services }: { services: Service[] }) {
   );
 }
 
-export function ProcessSteps() {
+export async function ProcessSteps() {
+  const { cleaningProcess } = await getContent();
   return (
     <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {cleaningProcess.map((step, i) => (
@@ -148,7 +149,8 @@ export function ProcessSteps() {
   );
 }
 
-export function BookingSteps({ dark = false }: { dark?: boolean }) {
+export async function BookingSteps({ dark = false }: { dark?: boolean }) {
+  const { bookingSteps } = await getContent();
   return (
     <ol className="grid gap-4 md:grid-cols-3">
       {bookingSteps.map((step, i) => (
@@ -175,10 +177,11 @@ export function BookingSteps({ dark = false }: { dark?: boolean }) {
   );
 }
 
-export function Faq({ items = faqs }: { items?: { q: string; a: string }[] }) {
+export async function Faq({ items }: { items?: { q: string; a: string }[] }) {
+  const faqs = items ?? (await getContent()).faqs;
   return (
     <div className="divide-y divide-slate-200 rounded-3xl bg-white px-2 shadow-sm ring-1 ring-slate-200 sm:px-4">
-      {items.map((f) => (
+      {faqs.map((f) => (
         <details key={f.q} className="group px-3 py-1 sm:px-4">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
             {f.q}
@@ -197,7 +200,8 @@ export function Faq({ items = faqs }: { items?: { q: string; a: string }[] }) {
 }
 
 // Scrolling strip of service areas (static for users who prefer reduced motion).
-export function AreaMarquee() {
+export async function AreaMarquee() {
+  const { areas } = await getContent();
   const looped = [...areas, ...areas];
   return (
     <div className="relative overflow-hidden border-y border-slate-200 bg-white py-5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
@@ -224,7 +228,9 @@ export function AreaMarquee() {
   );
 }
 
-export function CTABanner() {
+export async function CTABanner() {
+  const { business } = await getContent();
+  const phone = business.contact.phones[0];
   return (
     <section className="px-4 py-16 sm:py-20">
       <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-night px-6 py-12 text-white sm:px-12 sm:py-16">
@@ -242,7 +248,7 @@ export function CTABanner() {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
             <a
-              href={whatsappUrl(bookMessage)}
+              href={whatsappUrl(business.contact.whatsapp, bookMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-whatsapp px-6 py-4 text-lg font-bold text-white shadow-lg shadow-whatsapp/30 transition hover:-translate-y-0.5 hover:bg-whatsapp-dark"
@@ -250,10 +256,10 @@ export function CTABanner() {
               <WhatsAppIcon className="h-6 w-6" /> Book on WhatsApp
             </a>
             <a
-              href={phoneHref(site.contact.phones[0])}
+              href={phoneHref(phone)}
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-4 text-lg font-bold text-brand transition hover:-translate-y-0.5 hover:bg-water-light"
             >
-              <PhoneIcon className="h-5 w-5" /> Call {formatPhone(site.contact.phones[0])}
+              <PhoneIcon className="h-5 w-5" /> Call {formatPhone(phone)}
             </a>
             <Link
               href="/contact"
@@ -268,7 +274,8 @@ export function CTABanner() {
   );
 }
 
-export function TrustStrip() {
+export async function TrustStrip() {
+  const { trustPoints } = await getContent();
   return (
     // Overlaps the bottom of the dark hero; the lower part blends into the next (surface) section.
     <div className="relative z-10 -mt-10 bg-[linear-gradient(to_bottom,transparent_2.5rem,var(--color-surface)_2.5rem)] px-4">
@@ -289,7 +296,8 @@ export function TrustStrip() {
   );
 }
 
-export function Audiences() {
+export async function Audiences() {
+  const { audiences } = await getContent();
   return (
     <ul className="grid gap-px overflow-hidden rounded-3xl bg-slate-200 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-4">
       {audiences.map((a, i) => (
