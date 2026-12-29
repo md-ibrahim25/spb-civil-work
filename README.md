@@ -114,7 +114,9 @@ Customers leave a star rating and review at `/reviews` (linked from the menu, ho
 service pages). **Nothing appears on the site until the client approves it.**
 
 - **Approve, hide or delete reviews:** open `https://www.spbcivilworks.com/admin/reviews`. The browser
-  asks for a login: any username, password = the `ADMIN_PASSWORD` environment variable.
+  asks for a login: username = `ADMIN_USERNAME`, password = `ADMIN_PASSWORD` (Vercel environment
+  variables). If `ADMIN_USERNAME` isn't set, any username works. Use a long password: there's no
+  lockout after wrong attempts.
 - **Where they're stored:** Upstash Redis, connected through Vercel → Storage
   (`UPSTASH_REDIS_REST_URL` / `KV_REST_API_URL` env vars). Code: `lib/reviews.ts`.
 - **Spam protection:** a hidden bot trap field and a limit of 3 reviews per IP address per day.
